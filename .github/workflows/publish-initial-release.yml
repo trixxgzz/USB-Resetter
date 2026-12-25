@@ -1,0 +1,26 @@
+name: Publish initial release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "releases/USB-Resetter.exe"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create v1.0.0 release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 releases/USB-Resetter.exe --title "USB Resetter v1.0.0" --notes "Standalone Windows 10/11 (x64) app to reset bootable or partitioned USB drives back to a clean single partition. Download \`USB-Resetter.exe\` below and run it."
+          fi
