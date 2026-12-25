@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+        default: v1.0.0
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install pillow
+
+      - name: Set up MinGW windres
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-binutils
+          path-type: inherit
+
+      - name: Build USB-Resetter.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/make_icon.py
+          (
+            cd windows
+            windres -i app.rc -o ../cmd/usb-resetter/rsrc_windows_amd64.syso
+          )
+          mkdir -p bin
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w" -o bin/USB-Resetter.exe ./cmd/usb-resetter
+          cp bin/USB-Resetter.exe USB-Resetter.exe
+          ls -lh USB-Resetter.exe
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" USB-Resetter.exe --clobber
+          else
+            gh release create "$TAG" USB-Resetter.exe --title "$TAG" --generate-notes
+          fi
