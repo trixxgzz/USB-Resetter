@@ -1,0 +1,6 @@
+/bin/
+*.exe
+!releases/USB-Resetter.exe
+cmd/usb-resetter/*.syso
+.idea/
+.vscode/

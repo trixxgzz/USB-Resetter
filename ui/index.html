@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>USB Resetter</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="favicon.png" alt="" class="brand-mark" />
+        <div>
+          <h1>USB Resetter</h1>
+          <p>Restore a bootable stick to one clean factory volume</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="mode-pill" class="pill">Scanning</span>
+        <button id="refresh-btn" class="ghost" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div id="admin-banner" class="banner hidden">
+      <div>
+        <strong>Administrator access required</strong>
+        <span>Windows only lets elevated apps wipe and format disks.</span>
+      </div>
+      <button id="elevate-btn" class="primary" type="button">Restart as administrator</button>
+    </div>
+
+    <main class="layout">
+      <section class="panel drives-panel">
+        <div class="panel-head">
+          <h2>USB drives</h2>
+          <label class="auto">
+            <input id="auto-select" type="checkbox" checked />
+            Auto-select
+          </label>
+        </div>
+        <div id="drive-list" class="drive-list"></div>
+        <p id="drive-empty" class="empty hidden">No removable USB drives detected. Plug one in, then refresh.</p>
+      </section>
+
+      <section class="panel options-panel">
+        <div class="panel-head">
+          <h2>Factory reset</h2>
+          <span id="target-chip" class="chip">No drive selected</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Filesystem</span>
+          <div class="segmented" id="fs-seg" role="radiogroup" aria-label="Filesystem">
+            <button type="button" data-fs="exFAT" class="active">exFAT</button>
+            <button type="button" data-fs="FAT32">FAT32</button>
+            <button type="button" data-fs="NTFS">NTFS</button>
+          </div>
+          <p id="fat32-note" class="note hidden"></p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="volume-label">Drive name</label>
+          <input id="volume-label" type="text" maxlength="32" value="USB Drive" spellcheck="false" />
+          <div class="label-meta">
+            <span id="label-hint">exFAT labels are up to 11 characters.</span>
+            <span id="label-count">9 / 11</span>
+          </div>
+          <p id="label-error" class="error-text hidden"></p>
+        </div>
+
+        <div class="field">
+          <span class="label">Format type</span>
+          <div class="toggle-row">
+            <button type="button" id="quick-btn" class="toggle active">Quick Format</button>
+            <button type="button" id="full-btn" class="toggle">Full Format</button>
+          </div>
+          <p id="full-note" class="note hidden">Full Format writes the whole volume and takes longer than Quick Format.</p>
+        </div>
+
+        <button id="reset-btn" class="danger" type="button" disabled>Reset this drive</button>
+        <p class="fineprint">This wipes every partition, including hidden EFI and ISO layouts, then creates one full-capacity volume.</p>
+      </section>
+    </main>
+
+    <section class="panel progress-panel">
+      <div class="panel-head">
+        <h2>Progress</h2>
+        <button id="log-toggle" class="ghost small" type="button">Technical log</button>
+      </div>
+      <ol id="steps" class="steps"></ol>
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+      <p id="progress-msg" class="progress-msg">Waiting for a drive.</p>
+      <pre id="tech-log" class="tech-log hidden"></pre>
+      <div id="result" class="result hidden"></div>
+    </section>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Erase this USB drive?</h3>
+      <p>Every partition and file on the selected stick will be destroyed. This cannot be undone.</p>
+      <dl class="confirm-grid">
+        <div><dt>Drive</dt><dd id="confirm-name">—</dd></div>
+        <div><dt>Size</dt><dd id="confirm-size">—</dd></div>
+        <div><dt>Disk</dt><dd id="confirm-disk">—</dd></div>
+        <div><dt>Format</dt><dd id="confirm-format">—</dd></div>
+      </dl>
+      <div class="modal-actions">
+        <button id="cancel-btn" class="ghost" type="button">Cancel</button>
+        <button id="confirm-btn" class="danger" type="button">Erase and reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
